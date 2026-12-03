@@ -1,0 +1,32 @@
+services:
+  basedatos:
+    image: mariadb:11
+    container_name: wordpress-db
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - wordpress_db_data:/var/lib/mysql
+    restart: always
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress-web
+    depends_on:
+      - basedatos
+    ports:
+      - "8090:80"
+    environment:
+      WORDPRESS_DB_HOST: basedatos:3306
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - wordpress_html:/var/www/html
+    restart: always
+
+volumes:
+  wordpress_db_data:
+  wordpress_html:
